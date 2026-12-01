@@ -2,7 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import {compare} from "bcryptjs";
 import {z} from "zod";
-import {db} from "@/lib/db";
+import {getDb} from "@/lib/db";
 
 const credentialsSchema=z.object({
   email:z.string().trim().email().max(254),
@@ -10,6 +10,7 @@ const credentialsSchema=z.object({
 });
 
 export const {handlers,auth,signIn,signOut}=NextAuth({
+  trustHost:true,
   providers:[
     Credentials({
       credentials:{
@@ -20,6 +21,7 @@ export const {handlers,auth,signIn,signOut}=NextAuth({
         const parsed=credentialsSchema.safeParse(credentials);
         if(!parsed.success) return null;
 
+        const db=await getDb();
         const user=await db.user.findUnique({
           where:{email:parsed.data.email.toLowerCase()}
         });

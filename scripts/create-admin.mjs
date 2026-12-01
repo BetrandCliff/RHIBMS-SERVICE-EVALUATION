@@ -1,5 +1,6 @@
 import "dotenv/config";
 import {PrismaClient} from "@prisma/client";
+import {PrismaNeonHTTP} from "@prisma/adapter-neon";
 import bcrypt from "bcryptjs";
 import {createInterface} from "node:readline/promises";
 import {stdin,stdout} from "node:process";
@@ -81,8 +82,8 @@ try{
       process.exit(1);
     }
   }
-  if(password.length<12){
-    console.error("The administrator password must be at least 12 characters.");
+  if(password.length<8||!/[^\p{L}\p{N}]/u.test(password)){
+    console.error("The administrator password must be at least 8 characters and include a special character.");
     process.exit(1);
   }
 }catch(error){
@@ -90,7 +91,8 @@ try{
   process.exit(1);
 }
 
-const db=new PrismaClient();
+const adapter=new PrismaNeonHTTP(process.env.DATABASE_URL,{});
+const db=new PrismaClient({adapter});
 try{
   const passwordHash=await bcrypt.hash(password,12);
   const user=await db.user.upsert({

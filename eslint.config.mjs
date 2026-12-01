@@ -5,5 +5,5 @@ import nextTypescript from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTypescript,
-  globalIgnores([".next/**", "node_modules/**", "prisma/generated/**"])
+  globalIgnores([".next/**", ".open-next/**", "cloudflare-env.d.ts", "node_modules/**", "prisma/generated/**", ".wrangler/**"])
 ]);
