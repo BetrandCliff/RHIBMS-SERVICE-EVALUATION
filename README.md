@@ -35,16 +35,13 @@ Open http://localhost:3000.
 
 ## Administrator login
 
-The admin area uses email and password credentials from the Prisma `User` table. Create the first administrator after configuring `DATABASE_URL` and applying the Prisma migration:
+The admin area uses email and password credentials from the Prisma `User` table. After configuring `DATABASE_URL` in `.env` and applying the Prisma migration, run this from an interactive terminal:
 
-PowerShell:
-
-```powershell
-$env:ADMIN_EMAIL = "admin@university.edu"
-$env:ADMIN_NAME = "University Administrator"
-$env:ADMIN_PASSWORD = "use-a-unique-password-of-at-least-12-characters"
+```bash
 npm run create-admin
 ```
+
+The script loads `.env`, prompts for the administrator email and a password (input is hidden), then creates the account. The default name is “University Administrator.” Alternatively, set `ADMIN_EMAIL`, `ADMIN_NAME`, and `ADMIN_PASSWORD` in the process environment before running the command.
 
 Set `AUTH_SECRET` in `.env` to a long, random value before deployment. Admin pages and admin API routes require a valid session. Public student evaluations remain available without login. There is no public account registration.
 

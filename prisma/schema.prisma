@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum QRType {
+  OFFICE
+  WORKER
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  UNIVERSITY_ADMIN
+  OFFICE_MANAGER
+}
+
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  passwordHash String
+  role UserRole @default(UNIVERSITY_ADMIN)
+  universityId String?
+  createdAt DateTime @default(now())
+}
+
+model University {
+  id String @id @default(cuid())
+  name String
+  offices Office[]
+  createdAt DateTime @default(now())
+}
+
+model Office {
+  id String @id @default(cuid())
+  universityId String
+  university University @relation(fields:[universityId], references:[id], onDelete:Cascade)
+  name String
+  code String?
+  description String?
+  location String?
+  status Boolean @default(true)
+  workers Worker[]
+  qrCodes QRCode[]
+  evaluations Evaluation[]
+  createdAt DateTime @default(now())
+}
+
+model Worker {
+  id String @id @default(cuid())
+  officeId String
+  office Office @relation(fields:[officeId], references:[id], onDelete:Cascade)
+  firstName String
+  lastName String
+  employeeNumber String?
+  position String?
+  email String?
+  phone String?
+  status Boolean @default(true)
+  qrCodes QRCode[]
+  evaluations Evaluation[]
+  createdAt DateTime @default(now())
+}
+
+model EvaluationForm {
+  id String @id @default(cuid())
+  universityId String
+  name String
+  active Boolean @default(true)
+  questions FormQuestion[]
+  evaluations Evaluation[]
+  createdAt DateTime @default(now())
+}
+
+model Question {
+  id String @id @default(cuid())
+  text String
+  type String
+  category String?
+  active Boolean @default(true)
+  formQuestions FormQuestion[]
+  answers EvaluationAnswer[]
+  createdAt DateTime @default(now())
+}
+
+model FormQuestion {
+  id String @id @default(cuid())
+  formId String
+  questionId String
+  form EvaluationForm @relation(fields:[formId], references:[id], onDelete:Cascade)
+  question Question @relation(fields:[questionId], references:[id], onDelete:Cascade)
+  orderNumber Int
+  required Boolean @default(true)
+}
+
+model QRCode {
+  id String @id @default(cuid())
+  token String @unique
+  type QRType
+  universityId String
+  officeId String
+  workerId String?
+  office Office @relation(fields:[officeId], references:[id], onDelete:Cascade)
+  worker Worker? @relation(fields:[workerId], references:[id], onDelete:SetNull)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  evaluations Evaluation[]
+}
+
+model Evaluation {
+  id String @id @default(cuid())
+  universityId String
+  officeId String
+  workerId String?
+  qrCodeId String
+  formId String
+  overallScore Int?
+  comment String?
+  submittedAt DateTime @default(now())
+  office Office @relation(fields:[officeId], references:[id], onDelete:Cascade)
+  worker Worker? @relation(fields:[workerId], references:[id], onDelete:SetNull)
+  qrCode QRCode @relation(fields:[qrCodeId], references:[id], onDelete:Restrict)
+  form EvaluationForm @relation(fields:[formId], references:[id], onDelete:Restrict)
+  answers EvaluationAnswer[]
+}
+
+model EvaluationAnswer {
+  id String @id @default(cuid())
+  evaluationId String
+  questionId String
+  rating Int?
+  textAnswer String?
+  selectedOption String?
+  numericValue Float?
+  evaluation Evaluation @relation(fields:[evaluationId], references:[id], onDelete:Cascade)
+  question Question @relation(fields:[questionId], references:[id], onDelete:Restrict)
+}
